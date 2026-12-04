@@ -176,8 +176,18 @@ Open `Notebook.ipynb` and click **Run All** (keep `hotel_bookings.csv` in the sa
 
 ---
 
+## Part 3 Results Summary (Ensembles & Tuning)
+
+- **Random Forest** (tuned via `RandomizedSearchCV`: n_estimators=200, max_depth=32, min_samples_leaf=2): held-out test **F1 = 0.704, ROC-AUC = 0.901** (best model so far).
+- **XGBoost / LightGBM**: held-out test **F1 ≈ 0.68, ROC-AUC ≈ 0.888** (Recall ≈ 0.87).
+- **AdaBoost**: tuned — test F1 = 0.599, Recall = 0.515 (underperformed).
+- **Ridge / Lasso / Elastic Net**: held-out test F1 ≈ 0.659, ROC-AUC ≈ 0.864 (linear plateau).
+- **Part 3 target:** Test F1 > 0.72 **and** ROC-AUC > 0.90 → tuned RF crossed ROC-AUC (0.901) but missed F1 target (0.704).
+
 ## Next Steps (Part 3)
-- Random Forest, AdaBoost, XGBoost/LightGBM
-- Hyperparameter optimization (grid search / Optuna)
-- Ridge/Lasso/ElasticNet for linear baseline
-- Target: Test F1 > 0.72, ROC-AUC > 0.90
+
+- [x] Random Forest, AdaBoost, XGBoost/LightGBM trained & compared
+- [x] Hyperparameter optimization via RandomizedSearchCV (Random Forest)
+- [x] Ridge/Lasso/ElasticNet for linear baseline
+- [~] Final target check pending (F1 > 0.72 / ROC-AUC > 0.90 — tuned RF near target)
+- [ ] Final model selection, threshold tuning & Part 3 write-up (Week 11 progress report)
