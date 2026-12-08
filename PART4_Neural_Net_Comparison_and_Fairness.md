@@ -1,8 +1,8 @@
 # Part 4 — Neural Network vs the Best Part 3 Model, Interpretability & Fairness
 
 **Project:** Predicting Hotel Booking Cancellations (CS-13410, Semester Project)
-**Notebook:** `Part4_Neural_Network_and_Comparison.ipynb` (all numbers below come from its executed output)
-**Companion:** `Part4_Unsupervised_PCA_Clustering.ipynb` (PCA + k-means / hierarchical clustering)
+**Notebook:** `Notebook.ipynb` — the single, consolidated notebook (all numbers below come from its executed output, Part 4 section)
+**Covers:** Part 4 neural network + comparison + interpretability/fairness, and Part 4 PCA + k-means / hierarchical clustering (last section of the same notebook)
 
 ---
 
@@ -138,7 +138,7 @@ importance:**
 - **`lead_time` is the strongest behavioural driver** (RF #2, and for the MLP `lead_time` +
   `lead_time_group_0-7` together ≈ 0.060 of mean |SHAP|). Long-lead bookings cancel more, which
   matches the EDA in Part 1.
-- **`required_car_parking_spaces` ranks #3 (MLP) / #6 (RF)** — but the clustering notebook (§7.4)
+- **`required_car_parking_spaces` ranks #3 (MLP) / #6 (RF)** — but the PCA/clustering section below (§7.4)
   showed this column is almost certainly **target leakage**: in training, *all 5,865 bookings that
   require a parking space are non-cancellations* (0.0%), versus 30.0% for every other booking, because
   a parking space is only ever recorded for a stay that actually happens. **Both models are partly
@@ -252,10 +252,11 @@ group it was meant to protect.
 ```bash
 pip install -r requirements.txt      # includes torch (CPU wheel) and shap
 ```
-Then run **Run All** in `Part4_Neural_Network_and_Comparison.ipynb` (keeps `hotel_bookings.csv` in
-the same folder). It saves the trained network to `mlp_cancellation_model.pt`.
+Then run **Run All** from the top of `Notebook.ipynb` (keeps `hotel_bookings.csv` in
+the same folder) — every part of the project runs in order in that one notebook. The Part 4 section
+saves the trained network to `mlp_cancellation_model.pt`.
 `mlp_cancellation_model.keras` is the earlier Keras artifact committed by the team; TensorFlow's DLL
-cannot be loaded on this machine (Windows Application Control), so the PyTorch notebook is the
+cannot be loaded on this machine (Windows Application Control), so the PyTorch section is the
 reproducible path for Part 4.
 
 **Report status:** Part 4 neural network, clustering/PCA, model comparison and the

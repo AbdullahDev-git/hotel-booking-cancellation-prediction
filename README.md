@@ -6,10 +6,7 @@
 **Group:** Muhammad Abdullah Noor (70146205), Mehrab Fiaz (70148905), Muhammad Ahmed (70149644)
 
 ## Files
-- `Notebook.ipynb` — main notebook (Part 1 + Part 2)
-- `part3_random_forest.ipynb` — Part 3: Random Forest & hyperparameter tuning
-- `Part4_Neural_Network_and_Comparison.ipynb` — Part 4: MLP (dropout/weight decay/early stopping), comparison vs Part 3, SHAP & fairness
-- `Part4_Unsupervised_PCA_Clustering.ipynb` — Part 4: PCA + k-means / hierarchical clustering
+- `Notebook.ipynb` — **the single notebook for the whole project**: Part 1 (data prep), Part 2 (Naive Bayes vs Decision Tree), Part 3 (Random Forest & hyperparameter tuning), Part 4 (MLP with dropout/weight decay/early stopping, comparison vs Part 3, SHAP & fairness, PCA + k-means / hierarchical clustering)
 - `PART4_Neural_Net_Comparison_and_Fairness.md` — Part 4 write-up: NN vs Part 3 comparison, interpretability & fairness
 - `hotel_bookings.csv` — dataset
 - `Project_Proposal.docx` — one-page proposal
@@ -23,9 +20,9 @@
 ```bash
 pip install -r requirements.txt
 ```
-Open `Notebook.ipynb` and click **Run All** (keep `hotel_bookings.csv` in the same folder).
-For Part 4, run `Part4_Neural_Network_and_Comparison.ipynb` and `Part4_Unsupervised_PCA_Clustering.ipynb`
-(the MLP notebook saves/overwrites `mlp_cancellation_model.keras`).
+Open `Notebook.ipynb` and click **Run All** from the top (keep `hotel_bookings.csv` in the same folder).
+It runs every part of the project in order; the Part 4 section saves `mlp_cancellation_model.pt`
+(PyTorch — TensorFlow's DLL is blocked by Windows Application Control on this machine).
 
 ## Progress
 - [x] Part 1: Data preparation & leakage-free pipeline
@@ -202,8 +199,7 @@ For Part 4, run `Part4_Neural_Network_and_Comparison.ipynb` and `Part4_Unsupervi
 
 ## Part 4 Results Summary (Neural Net, Clustering, Fairness)
 
-**Files:** `Part4_Neural_Network_and_Comparison.ipynb`, `Part4_Unsupervised_PCA_Clustering.ipynb`,
-`PART4_Neural_Net_Comparison_and_Fairness.md`
+**Files:** `Notebook.ipynb` (Part 4 sections) and `PART4_Neural_Net_Comparison_and_Fairness.md`
 
 **1. Multilayer perceptron (PyTorch, all three regularisations)**
 - `Linear(30→64) → Dropout 0.3 → Linear(64→32) → Dropout 0.2 → Linear(32→1)`, AdamW
