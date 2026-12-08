@@ -1,7 +1,11 @@
 pandas
 numpy
+scipy
 matplotlib
 seaborn
 scikit-learn
 imbalanced-learn
+# PyTorch (CPU wheel): pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+shap
 jupyter

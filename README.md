@@ -7,6 +7,10 @@
 
 ## Files
 - `Notebook.ipynb` — main notebook (Part 1 + Part 2)
+- `part3_random_forest.ipynb` — Part 3: Random Forest & hyperparameter tuning
+- `Part4_Neural_Network_and_Comparison.ipynb` — Part 4: MLP (dropout/weight decay/early stopping), comparison vs Part 3, SHAP & fairness
+- `Part4_Unsupervised_PCA_Clustering.ipynb` — Part 4: PCA + k-means / hierarchical clustering
+- `PART4_Neural_Net_Comparison_and_Fairness.md` — Part 4 write-up: NN vs Part 3 comparison, interpretability & fairness
 - `hotel_bookings.csv` — dataset
 - `Project_Proposal.docx` — one-page proposal
 - `requirements.txt` — Python dependencies
@@ -20,12 +24,14 @@
 pip install -r requirements.txt
 ```
 Open `Notebook.ipynb` and click **Run All** (keep `hotel_bookings.csv` in the same folder).
+For Part 4, run `Part4_Neural_Network_and_Comparison.ipynb` and `Part4_Unsupervised_PCA_Clustering.ipynb`
+(the MLP notebook saves/overwrites `mlp_cancellation_model.keras`).
 
 ## Progress
 - [x] Part 1: Data preparation & leakage-free pipeline
 - [x] Part 2: Naive Bayes vs Decision Tree
-- [ ] Part 3: Ensembles & tuning
-- [ ] Part 4: Neural network, clustering, fairness
+- [x] Part 3: Ensembles & tuning
+- [x] Part 4: Neural network, clustering, fairness
 - [ ] Part 5: Final report & viva
 
 ---
@@ -190,4 +196,51 @@ Open `Notebook.ipynb` and click **Run All** (keep `hotel_bookings.csv` in the sa
 - [x] Hyperparameter optimization via RandomizedSearchCV (Random Forest)
 - [x] Ridge/Lasso/ElasticNet for linear baseline
 - [~] Final target check pending (F1 > 0.72 / ROC-AUC > 0.90 — tuned RF near target)
-- [ ] Final model selection, threshold tuning & Part 3 write-up (Week 11 progress report)
+- [x] Final model selection, threshold tuning & Part 3 write-up (Week 11 progress report)
+
+---
+
+## Part 4 Results Summary (Neural Net, Clustering, Fairness)
+
+**Files:** `Part4_Neural_Network_and_Comparison.ipynb`, `Part4_Unsupervised_PCA_Clustering.ipynb`,
+`PART4_Neural_Net_Comparison_and_Fairness.md`
+
+**1. Multilayer perceptron (PyTorch, all three regularisations)**
+- `Linear(30→64) → Dropout 0.3 → Linear(64→32) → Dropout 0.2 → Linear(32→1)`, AdamW
+  `weight_decay = 1e-4`, early stopping on `val_loss` (`patience = 8`, best epoch **42** of 50 run),
+  balanced `pos_weight = 2.633`.
+- Held-out test: **F1 = 0.6857, ROC-AUC = 0.8982** (Accuracy 0.7785, Recall **0.8778**,
+  Precision 0.5626). Saved to `mlp_cancellation_model.pt`.
+
+**2. Comparison against the best Part 3 model (same split, same test set)**
+
+| Model | Precision | Recall | F1 | ROC-AUC |
+|---|---:|---:|---:|---:|
+| Decision Tree (Part 2 best) | 0.5432 | 0.8684 | 0.6683 | 0.8752 |
+| **Tuned Random Forest (Part 3 best)** | **0.6032** | 0.8605 | **0.7092** | **0.9037** |
+| MLP (Part 4) | 0.5626 | **0.8778** | 0.6857 | 0.8982 |
+
+- The RF was re-trained with Part 3's winning hyper-parameters and reproduced Part 3's notebook
+  numbers exactly (0.8058 / 0.6032 / 0.8605 / 0.7092 / 0.9037) — note the *progress report* quotes
+  0.704 from a second tuning run (`n_estimators=200, max_depth=32`); the notebook run is the one
+  reproduced here.
+- **The Part 3 winner stays best:** MLP is −0.0235 F1 but only **−0.0055 ROC-AUC**, and it has the
+  **highest recall of the three** (0.8778).
+
+**3. PCA & clustering** — 93 encoded features → 26 PCs for 90% variance; **k-means k = 8**
+(silhouette 0.167, Davies–Bouldin 1.45), seed-to-seed ARI 0.67, Ward hierarchical cross-check
+ARI 0.82. Eight interpretable segments (e.g. "long-stay resort holidays", "families in the city
+hotel", "parking-space guests"); cancellation rate ranges 0%–38.5% **without using the label**.
+Caveat: silhouette ≈ 0.17 → segmentation, not natural species.
+
+**4. Interpretability** — permutation importance and SHAP agree with each other and with the Random
+Forest (**Spearman ρ = 0.753**): `country`, `agent`, `lead_time`, `market_segment`, `adr`,
+`required_car_parking_spaces`. The top two are *identity-like* proxies, not booking behaviour.
+
+**5. Fairness** — PRT vs non-PRT: recall gap **0.014**, precision gap **0.117**, 48.8% vs 40.2%
+flagged positive (base rates 35.8% vs 23.7%). Removing `country` **hurts** (F1 −0.045, AUC −0.052)
+and *widens* the recall gap to 0.308 → the sensitive feature cannot just be deleted.
+
+**Open issue for Part 5:** `required_car_parking_spaces` is almost certainly **target leakage**
+(all 5,865 training bookings with a parking space are non-cancellations) and ranks top-3 for both
+models — Parts 2–4 should be re-run without it before the final report.
