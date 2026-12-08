@@ -38,10 +38,34 @@ The Decision Tree outperforms Naive Bayes on all metrics (CV F1: 0.666 vs 0.577,
 
 ---
 
-## Next Steps (Part 3)
+## Part 3: Ensembles & Regularized Baselines (Latest Comparison)
 
-1. **Random Forest** — ensemble of trees, reduces variance
-2. **XGBoost / LightGBM** — gradient boosting, typically best on tabular data
-3. **Hyperparameter tuning** — n_estimators, max_depth, learning_rate, subsample
-4. **Threshold tuning** — optimize decision threshold for F1/Recall trade-off
-5. **Target:** Test F1 > 0.72, ROC-AUC > 0.90
+Trained and compared Random Forest (tuned), AdaBoost, XGBoost, LightGBM, plus Ridge/Lasso/Elastic Net baselines on the same leakage-free Part 1 pipeline (`class_weight="balanced"`).
+
+### Held-Out Test Set (single evaluation, best tuned models)
+
+| Model | CV F1 | Test F1 | Test Recall | Test Precision | Test ROC-AUC |
+|-------|-------|---------|-------------|----------------|--------------|
+| **Random Forest** (tuned: n_estimators=200, max_depth=32, min_samples_leaf=2) | **0.698** | **0.704** | 0.814 | 0.620 | **0.901** |
+| LightGBM (n_estimators=100, depth=3, lr=0.1) | 0.673 | 0.682 | 0.870 | 0.560 | 0.888 |
+| XGBoost (n_estimators=100, depth=3, lr=0.1) | 0.671 | 0.678 | 0.870 | 0.555 | 0.888 |
+| AdaBoost (tuned: n_estimators=200, lr=1.0) | 0.569 | 0.599 | 0.515 | 0.715 | 0.862 |
+| Ridge (L2) | 0.658 | 0.659 | 0.827 | 0.547 | 0.864 |
+| Lasso (L1) | 0.658 | 0.659 | 0.828 | 0.547 | 0.864 |
+| Elastic Net | 0.658 | 0.659 | 0.828 | 0.547 | 0.864 |
+
+**Part 3 Winner: Random Forest (tuned)** — best test F1 (0.704) and ROC-AUC (0.901).
+
+### Why Random Forest over Decision Tree / baselines
+- Decision Tree (Part 2): test F1 0.67, ROC-AUC 0.875 → Tuned RF: F1 0.704, ROC-AUC 0.901 (variance reduction).
+- vs Linear/regularized baselines: F1 0.66 → 0.70 (+0.045), showing ensembles add value.
+- AdaBoost failed (weak base estimator; Recall 0.52).
+
+---
+
+## Next Steps (Part 3)
+1. **Random Forest** — DONE (tuned, best model so far).
+2. **XGBoost / LightGBM** — DONE (strong, Recall 0.87).
+3. **Hyperparameter tuning** — DONE via `RandomizedSearchCV` (RF) / manual-best (boosting).
+4. **Threshold tuning** — PENDING (optimise decision threshold for F1/Recall trade-off).
+5. **Target:** Test F1 > 0.72, ROC-AUC > 0.90 — tuned RF just missed F1 target (0.704) but hit ROC-AUC (0.901); final confirmation pending.
